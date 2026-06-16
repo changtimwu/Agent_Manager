@@ -263,8 +263,8 @@ Double-click the installer and follow the prompts.
 **Prerequisites:**
 
 - [Node.js](https://nodejs.org) 18 or later
-- [Rust](https://rustup.rs), stable toolchain
-- [Tauri prerequisites](https://tauri.app/start/prerequisites/), including Visual Studio C++ Build Tools on Windows
+- [Rust](https://rustup.rs), stable toolchain — **1.85 or later** (dependencies require the `edition2024` feature)
+- [Tauri prerequisites](https://tauri.app/start/prerequisites/) — Visual Studio C++ Build Tools on Windows; Xcode Command Line Tools on macOS (`xcode-select --install`)
 
 ```bash
 git clone https://github.com/Zafer-Liu/Agent_MCP_Manager.git
@@ -282,6 +282,21 @@ npm run build
 ```
 
 Build outputs are located in `src-tauri/target/release/bundle/`.
+
+#### 🍎 macOS notes
+
+Development mode (`npm run dev`) is verified to work on macOS (Apple Silicon). Two things to watch for:
+
+```bash
+# Toolchain (Homebrew)
+xcode-select --install        # C compiler / linker
+brew install node             # Node.js >= 18
+brew install rust             # Rust >= 1.85 (brew upgrade rust if already installed)
+```
+
+- **Rust version:** anything below 1.85 fails while compiling dependencies with `feature edition2024 is required`. Upgrade to 1.85 or later.
+- **node linkage:** `brew upgrade rust` can also upgrade `llhttp`, which leaves Homebrew's node unable to start (`Library not loaded: libllhttp.x.dylib`). Fix it with `brew upgrade node` (or `brew reinstall node`).
+- **Production bundle:** `bundle.targets` in `tauri.conf.json` is currently `["nsis"]` (a Windows installer format). To produce a `.app` / `.dmg` on macOS, run `npm run tauri build -- --bundles app,dmg`.
 
 ---
 

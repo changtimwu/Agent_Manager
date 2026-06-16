@@ -296,8 +296,8 @@ brew install cloudflared
 **前置依赖：**
 
 - [Node.js](https://nodejs.org) ≥ 18
-- [Rust](https://rustup.rs)（stable）
-- [Tauri 前置依赖](https://tauri.app/start/prerequisites/)（Windows 需要 VS C++ 生成工具）
+- [Rust](https://rustup.rs)（stable，**≥ 1.85**：依赖项需要 `edition2024` 特性）
+- [Tauri 前置依赖](https://tauri.app/start/prerequisites/)（Windows 需要 VS C++ 生成工具；macOS 需要 Xcode Command Line Tools：`xcode-select --install`）
 
 ```bash
 git clone https://github.com/Zafer-Liu/Agent_MCP_Manager.git
@@ -315,6 +315,21 @@ npm run build
 ```
 
 构建产物在 `src-tauri/target/release/bundle/` 下。
+
+#### 🍎 macOS 补充说明
+
+在 macOS（Apple Silicon）上，开发模式（`npm run dev`）已验证可正常运行。注意以下两点：
+
+```bash
+# 工具链（Homebrew）
+xcode-select --install        # C 编译器 / 链接器
+brew install node             # Node.js ≥ 18
+brew install rust             # Rust ≥ 1.85（已有则 brew upgrade rust）
+```
+
+- **Rust 版本**：低于 1.85 会在编译依赖时报错 `feature edition2024 is required`，升级到 ≥ 1.85 即可。
+- **node 链接问题**：`brew upgrade rust` 可能连带升级 `llhttp`，导致 Homebrew 安装的 node 报 `Library not loaded: libllhttp.x.dylib` 而无法启动 → 执行 `brew upgrade node`（或 `brew reinstall node`）重新链接。
+- **生产构建**：`tauri.conf.json` 的 `bundle.targets` 当前为 `["nsis"]`（Windows 安装包格式）。在 macOS 上若要生成 `.app` / `.dmg`，请使用 `npm run tauri build -- --bundles app,dmg`。
 
 ---
 
